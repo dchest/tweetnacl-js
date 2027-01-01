@@ -1855,6 +1855,7 @@ function addtmp() {
 }
 
 function add(p, q, tmp) {
+  tmp = tmp || addtmp();
   var a = tmp[0], b = tmp[1], c = tmp[2],
       d = tmp[3], e = tmp[4], f = tmp[5],
       g = tmp[6], h = tmp[7], t = tmp[8];
@@ -2063,7 +2064,7 @@ function crypto_sign_open(m, sm, n, pk) {
   scalarmult(p, q, h);
 
   scalarbase(q, sm.subarray(32));
-  add(p, q, addtmp());
+  add(p, q);
   pack(t, p);
 
   n -= 64;
