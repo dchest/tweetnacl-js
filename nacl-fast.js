@@ -1848,10 +1848,17 @@ function crypto_hash(out, m, n) {
   return 0;
 }
 
-function add(p, q) {
-  var a = gf(), b = gf(), c = gf(),
-      d = gf(), e = gf(), f = gf(),
-      g = gf(), h = gf(), t = gf();
+// Temporaries for add(), allocated once per scalar multiplication
+// because allocating them on every call is slow.
+function addtmp() {
+  return [gf(), gf(), gf(), gf(), gf(), gf(), gf(), gf(), gf()];
+}
+
+function add(p, q, tmp) {
+  tmp = tmp || addtmp();
+  var a = tmp[0], b = tmp[1], c = tmp[2],
+      d = tmp[3], e = tmp[4], f = tmp[5],
+      g = tmp[6], h = tmp[7], t = tmp[8];
 
   Z(a, p[1], p[0]);
   Z(t, q[1], q[0]);
@@ -1891,7 +1898,7 @@ function pack(r, p) {
 }
 
 function scalarmult(p, q, s) {
-  var b, i;
+  var b, i, tmp = addtmp();
   set25519(p[0], gf0);
   set25519(p[1], gf1);
   set25519(p[2], gf1);
@@ -1899,8 +1906,8 @@ function scalarmult(p, q, s) {
   for (i = 255; i >= 0; --i) {
     b = (s[(i/8)|0] >> (i&7)) & 1;
     cswap(p, q, b);
-    add(q, p);
-    add(p, p);
+    add(q, p, tmp);
+    add(p, p, tmp);
     cswap(p, q, b);
   }
 }
