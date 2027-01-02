@@ -1374,8 +1374,173 @@ function crypto_scalarmult(q, n, p) {
   return 0;
 }
 
+var _baseLo = null, _baseHi = null;
+
+function baseDbl(p, tmp) {
+  var a = tmp[0], b = tmp[1], c = tmp[2], e = tmp[3], f = tmp[4], g = tmp[5], h = tmp[6];
+  S(a, p[0]); S(b, p[1]); S(c, p[2]);
+  A(c, c, c); A(h, a, b); A(e, p[0], p[1]);
+  S(e, e); Z(e, h, e); Z(g, a, b); A(f, c, g);
+  M(p[0], e, f); M(p[1], g, h); M(p[2], f, g); M(p[3], e, h);
+}
+
+function baseAddNiels(p, n0, n1, n2, tmp) {
+  var a = tmp[0], b = tmp[1], tc = tmp[2], d = tmp[3], e = tmp[4], f = tmp[5], g = tmp[6], h = tmp[7];
+  Z(a, p[1], p[0]); M(a, a, n0);
+  A(b, p[0], p[1]); M(b, b, n1);
+  M(tc, p[3], n2);
+  A(d, p[2], p[2]);
+  Z(e, b, a); Z(f, d, tc); A(g, d, tc); A(h, b, a);
+  M(p[0], e, f); M(p[1], h, g); M(p[2], g, f); M(p[3], e, h);
+}
+
+function baseSelectNiels(n0, n1, n2, tab, idx) {
+  var s0 = 0, s1 = 0, s2 = 0, s3 = 0, s4 = 0, s5 = 0, s6 = 0, s7 = 0,
+      s8 = 0, s9 = 0, s10 = 0, s11 = 0, s12 = 0, s13 = 0, s14 = 0, s15 = 0,
+      s16 = 0, s17 = 0, s18 = 0, s19 = 0, s20 = 0, s21 = 0, s22 = 0, s23 = 0,
+      s24 = 0, s25 = 0, s26 = 0, s27 = 0, s28 = 0, s29 = 0, s30 = 0, s31 = 0,
+      s32 = 0, s33 = 0, s34 = 0, s35 = 0, s36 = 0, s37 = 0, s38 = 0, s39 = 0,
+      s40 = 0, s41 = 0, s42 = 0, s43 = 0, s44 = 0, s45 = 0, s46 = 0, s47 = 0,
+      k, m, off = 0;
+  for (k = 0; k < 16; k++, off += 48) {
+    m = ((idx ^ k) - 1) >>> 31;
+    s0 += m * (tab[off + 0] - s0);
+    s1 += m * (tab[off + 1] - s1);
+    s2 += m * (tab[off + 2] - s2);
+    s3 += m * (tab[off + 3] - s3);
+    s4 += m * (tab[off + 4] - s4);
+    s5 += m * (tab[off + 5] - s5);
+    s6 += m * (tab[off + 6] - s6);
+    s7 += m * (tab[off + 7] - s7);
+    s8 += m * (tab[off + 8] - s8);
+    s9 += m * (tab[off + 9] - s9);
+    s10 += m * (tab[off + 10] - s10);
+    s11 += m * (tab[off + 11] - s11);
+    s12 += m * (tab[off + 12] - s12);
+    s13 += m * (tab[off + 13] - s13);
+    s14 += m * (tab[off + 14] - s14);
+    s15 += m * (tab[off + 15] - s15);
+    s16 += m * (tab[off + 16] - s16);
+    s17 += m * (tab[off + 17] - s17);
+    s18 += m * (tab[off + 18] - s18);
+    s19 += m * (tab[off + 19] - s19);
+    s20 += m * (tab[off + 20] - s20);
+    s21 += m * (tab[off + 21] - s21);
+    s22 += m * (tab[off + 22] - s22);
+    s23 += m * (tab[off + 23] - s23);
+    s24 += m * (tab[off + 24] - s24);
+    s25 += m * (tab[off + 25] - s25);
+    s26 += m * (tab[off + 26] - s26);
+    s27 += m * (tab[off + 27] - s27);
+    s28 += m * (tab[off + 28] - s28);
+    s29 += m * (tab[off + 29] - s29);
+    s30 += m * (tab[off + 30] - s30);
+    s31 += m * (tab[off + 31] - s31);
+    s32 += m * (tab[off + 32] - s32);
+    s33 += m * (tab[off + 33] - s33);
+    s34 += m * (tab[off + 34] - s34);
+    s35 += m * (tab[off + 35] - s35);
+    s36 += m * (tab[off + 36] - s36);
+    s37 += m * (tab[off + 37] - s37);
+    s38 += m * (tab[off + 38] - s38);
+    s39 += m * (tab[off + 39] - s39);
+    s40 += m * (tab[off + 40] - s40);
+    s41 += m * (tab[off + 41] - s41);
+    s42 += m * (tab[off + 42] - s42);
+    s43 += m * (tab[off + 43] - s43);
+    s44 += m * (tab[off + 44] - s44);
+    s45 += m * (tab[off + 45] - s45);
+    s46 += m * (tab[off + 46] - s46);
+    s47 += m * (tab[off + 47] - s47);
+  }
+  n0[0] = s0; n0[1] = s1; n0[2] = s2; n0[3] = s3; n0[4] = s4; n0[5] = s5; n0[6] = s6; n0[7] = s7;
+  n0[8] = s8; n0[9] = s9; n0[10] = s10; n0[11] = s11; n0[12] = s12; n0[13] = s13; n0[14] = s14; n0[15] = s15;
+  n1[0] = s16; n1[1] = s17; n1[2] = s18; n1[3] = s19; n1[4] = s20; n1[5] = s21; n1[6] = s22; n1[7] = s23;
+  n1[8] = s24; n1[9] = s25; n1[10] = s26; n1[11] = s27; n1[12] = s28; n1[13] = s29; n1[14] = s30; n1[15] = s31;
+  n2[0] = s32; n2[1] = s33; n2[2] = s34; n2[3] = s35; n2[4] = s36; n2[5] = s37; n2[6] = s38; n2[7] = s39;
+  n2[8] = s40; n2[9] = s41; n2[10] = s42; n2[11] = s43; n2[12] = s44; n2[13] = s45; n2[14] = s46; n2[15] = s47;
+}
+
+function buildBaseTable(t0, t1, t2, t3, tmp) {
+  var tab = new Float64Array(16 * 48);
+  var sum = [gf(), gf(), gf(), gf()], zi = gf(), ax = gf(), ay = gf(), axy = gf(), ymx = gf(), ypx = gf();
+  var m, j, off;
+  for (m = 0; m < 16; m++) {
+    set25519(sum[0], gf0); set25519(sum[1], gf1); set25519(sum[2], gf1); set25519(sum[3], gf0);
+    if (m & 1) baseAddNiels(sum, t0[0], t0[1], t0[2], tmp);
+    if (m & 2) baseAddNiels(sum, t1[0], t1[1], t1[2], tmp);
+    if (m & 4) baseAddNiels(sum, t2[0], t2[1], t2[2], tmp);
+    if (m & 8) baseAddNiels(sum, t3[0], t3[1], t3[2], tmp);
+    inv25519(zi, sum[2]);
+    M(ax, sum[0], zi); M(ay, sum[1], zi); M(axy, ax, ay); M(axy, axy, D2);
+    Z(ymx, ay, ax); A(ypx, ax, ay);
+    off = m * 48;
+    for (j = 0; j < 16; j++) {
+      tab[off + j] = ymx[j];
+      tab[off + 16 + j] = ypx[j];
+      tab[off + 32 + j] = axy[j];
+    }
+  }
+  return tab;
+}
+
+function initBaseComb() {
+  if (_baseLo) return;
+  var tmp = [gf(), gf(), gf(), gf(), gf(), gf(), gf(), gf()];
+  var teeth = new Array(8), cur = [gf(), gf(), gf(), gf()];
+  var zi = gf(), ax = gf(), ay = gf(), axy = gf();
+  var t, j;
+  set25519(cur[0], X); set25519(cur[1], Y); set25519(cur[2], gf1); M(cur[3], X, Y);
+  for (t = 0; t < 8; t++) {
+    inv25519(zi, cur[2]);
+    M(ax, cur[0], zi); M(ay, cur[1], zi); M(axy, ax, ay); M(axy, axy, D2);
+    teeth[t] = [gf(), gf(), gf()];
+    Z(teeth[t][0], ay, ax); A(teeth[t][1], ax, ay); set25519(teeth[t][2], axy);
+    if (t < 7) {
+      for (j = 0; j < 32; j++) baseDbl(cur, tmp);
+    }
+  }
+  _baseLo = buildBaseTable(teeth[0], teeth[2], teeth[4], teeth[6], tmp);
+  _baseHi = buildBaseTable(teeth[1], teeth[3], teeth[5], teeth[7], tmp);
+}
+
+function scalarbaseComb(p, s) {
+  initBaseComb();
+  var tmp = [gf(), gf(), gf(), gf(), gf(), gf(), gf(), gf()];
+  var n0 = gf(), n1 = gf(), n2 = gf();
+  var i, sh, idx;
+  set25519(p[0], gf0); set25519(p[1], gf1); set25519(p[2], gf1); set25519(p[3], gf0);
+  for (i = 31; i >= 0; --i) {
+    if (i !== 31) baseDbl(p, tmp);
+    sh = i & 7;
+    idx = ((s[(i >> 3) + 4] >>> sh) & 1) |
+          (((s[(i >> 3) + 12] >>> sh) & 1) << 1) |
+          (((s[(i >> 3) + 20] >>> sh) & 1) << 2) |
+          (((s[(i >> 3) + 28] >>> sh) & 1) << 3);
+    baseSelectNiels(n0, n1, n2, _baseHi, idx);
+    baseAddNiels(p, n0, n1, n2, tmp);
+    idx = ((s[i >> 3] >>> sh) & 1) |
+          (((s[(i >> 3) + 8] >>> sh) & 1) << 1) |
+          (((s[(i >> 3) + 16] >>> sh) & 1) << 2) |
+          (((s[(i >> 3) + 24] >>> sh) & 1) << 3);
+    baseSelectNiels(n0, n1, n2, _baseLo, idx);
+    baseAddNiels(p, n0, n1, n2, tmp);
+  }
+}
+
 function crypto_scalarmult_base(q, n) {
-  return crypto_scalarmult(q, n, _9);
+  var z = new Uint8Array(32), p = [gf(), gf(), gf(), gf()], num = gf(), den = gf(), i;
+  for (i = 0; i < 31; i++) z[i] = n[i];
+  z[31] = (n[31] & 127) | 64;
+  z[0] &= 248;
+  if (!_9[0]) return -1;
+  scalarbaseComb(p, z);
+  A(num, p[2], p[1]);
+  Z(den, p[2], p[1]);
+  inv25519(den, den);
+  M(num, num, den);
+  pack25519(q, num);
+  return 0;
 }
 
 function crypto_box_keypair(y, x) {
@@ -1906,12 +2071,7 @@ function scalarmult(p, q, s) {
 }
 
 function scalarbase(p, s) {
-  var q = [gf(), gf(), gf(), gf()];
-  set25519(q[0], X);
-  set25519(q[1], Y);
-  set25519(q[2], gf1);
-  M(q[3], X, Y);
-  scalarmult(p, q, s);
+  scalarbaseComb(p, s);
 }
 
 function crypto_sign_keypair(pk, sk, seeded) {
