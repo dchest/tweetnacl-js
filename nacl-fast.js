@@ -395,24 +395,95 @@ var sigma = new Uint8Array([101, 120, 112, 97, 110, 100, 32, 51, 50, 45, 98, 121
             // "expand 32-byte k"
 
 function crypto_stream_salsa20_xor(c,cpos,m,mpos,b,n,k) {
-  var z = new Uint8Array(16), x = new Uint8Array(64);
+  var z, x;
   var u, i;
-  for (i = 0; i < 16; i++) z[i] = 0;
-  for (i = 0; i < 8; i++) z[i] = n[i];
+  var j0 = 0x61707865,
+      j1 = k[0] & 0xff | (k[1] & 0xff) << 8 | (k[2] & 0xff) << 16 | (k[3] & 0xff) << 24,
+      j2 = k[4] & 0xff | (k[5] & 0xff) << 8 | (k[6] & 0xff) << 16 | (k[7] & 0xff) << 24,
+      j3 = k[8] & 0xff | (k[9] & 0xff) << 8 | (k[10] & 0xff) << 16 | (k[11] & 0xff) << 24,
+      j4 = k[12] & 0xff | (k[13] & 0xff) << 8 | (k[14] & 0xff) << 16 | (k[15] & 0xff) << 24,
+      j5 = 0x3320646e,
+      j6 = n[0] & 0xff | (n[1] & 0xff) << 8 | (n[2] & 0xff) << 16 | (n[3] & 0xff) << 24,
+      j7 = n[4] & 0xff | (n[5] & 0xff) << 8 | (n[6] & 0xff) << 16 | (n[7] & 0xff) << 24,
+      j8 = 0,
+      j9 = 0,
+      j10 = 0x79622d32,
+      j11 = k[16] & 0xff | (k[17] & 0xff) << 8 | (k[18] & 0xff) << 16 | (k[19] & 0xff) << 24,
+      j12 = k[20] & 0xff | (k[21] & 0xff) << 8 | (k[22] & 0xff) << 16 | (k[23] & 0xff) << 24,
+      j13 = k[24] & 0xff | (k[25] & 0xff) << 8 | (k[26] & 0xff) << 16 | (k[27] & 0xff) << 24,
+      j14 = k[28] & 0xff | (k[29] & 0xff) << 8 | (k[30] & 0xff) << 16 | (k[31] & 0xff) << 24,
+      j15 = 0x6b206574;
+  var x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15;
   while (b >= 64) {
-    crypto_core_salsa20(x,z,k,sigma);
-    for (i = 0; i < 64; i++) c[cpos+i] = m[mpos+i] ^ x[i];
-    u = 1;
-    for (i = 8; i < 16; i++) {
-      u = u + (z[i] & 0xff) | 0;
-      z[i] = u & 0xff;
-      u >>>= 8;
+    x0 = j0; x1 = j1; x2 = j2; x3 = j3; x4 = j4; x5 = j5; x6 = j6; x7 = j7;
+    x8 = j8; x9 = j9; x10 = j10; x11 = j11; x12 = j12; x13 = j13; x14 = j14; x15 = j15;
+    for (i = 0; i < 20; i += 2) {
+      u = x0 + x12 | 0; x4 ^= u << 7 | u >>> 25;
+      u = x4 + x0 | 0; x8 ^= u << 9 | u >>> 23;
+      u = x8 + x4 | 0; x12 ^= u << 13 | u >>> 19;
+      u = x12 + x8 | 0; x0 ^= u << 18 | u >>> 14;
+      u = x5 + x1 | 0; x9 ^= u << 7 | u >>> 25;
+      u = x9 + x5 | 0; x13 ^= u << 9 | u >>> 23;
+      u = x13 + x9 | 0; x1 ^= u << 13 | u >>> 19;
+      u = x1 + x13 | 0; x5 ^= u << 18 | u >>> 14;
+      u = x10 + x6 | 0; x14 ^= u << 7 | u >>> 25;
+      u = x14 + x10 | 0; x2 ^= u << 9 | u >>> 23;
+      u = x2 + x14 | 0; x6 ^= u << 13 | u >>> 19;
+      u = x6 + x2 | 0; x10 ^= u << 18 | u >>> 14;
+      u = x15 + x11 | 0; x3 ^= u << 7 | u >>> 25;
+      u = x3 + x15 | 0; x7 ^= u << 9 | u >>> 23;
+      u = x7 + x3 | 0; x11 ^= u << 13 | u >>> 19;
+      u = x11 + x7 | 0; x15 ^= u << 18 | u >>> 14;
+      u = x0 + x3 | 0; x1 ^= u << 7 | u >>> 25;
+      u = x1 + x0 | 0; x2 ^= u << 9 | u >>> 23;
+      u = x2 + x1 | 0; x3 ^= u << 13 | u >>> 19;
+      u = x3 + x2 | 0; x0 ^= u << 18 | u >>> 14;
+      u = x5 + x4 | 0; x6 ^= u << 7 | u >>> 25;
+      u = x6 + x5 | 0; x7 ^= u << 9 | u >>> 23;
+      u = x7 + x6 | 0; x4 ^= u << 13 | u >>> 19;
+      u = x4 + x7 | 0; x5 ^= u << 18 | u >>> 14;
+      u = x10 + x9 | 0; x11 ^= u << 7 | u >>> 25;
+      u = x11 + x10 | 0; x8 ^= u << 9 | u >>> 23;
+      u = x8 + x11 | 0; x9 ^= u << 13 | u >>> 19;
+      u = x9 + x8 | 0; x10 ^= u << 18 | u >>> 14;
+      u = x15 + x14 | 0; x12 ^= u << 7 | u >>> 25;
+      u = x12 + x15 | 0; x13 ^= u << 9 | u >>> 23;
+      u = x13 + x12 | 0; x14 ^= u << 13 | u >>> 19;
+      u = x14 + x13 | 0; x15 ^= u << 18 | u >>> 14;
     }
+    x0 = x0 + j0 | 0; x1 = x1 + j1 | 0; x2 = x2 + j2 | 0; x3 = x3 + j3 | 0;
+    x4 = x4 + j4 | 0; x5 = x5 + j5 | 0; x6 = x6 + j6 | 0; x7 = x7 + j7 | 0;
+    x8 = x8 + j8 | 0; x9 = x9 + j9 | 0; x10 = x10 + j10 | 0; x11 = x11 + j11 | 0;
+    x12 = x12 + j12 | 0; x13 = x13 + j13 | 0; x14 = x14 + j14 | 0; x15 = x15 + j15 | 0;
+    c[cpos + 0] = m[mpos + 0] ^ (x0 & 0xff); c[cpos + 1] = m[mpos + 1] ^ ((x0 >>> 8) & 0xff); c[cpos + 2] = m[mpos + 2] ^ ((x0 >>> 16) & 0xff); c[cpos + 3] = m[mpos + 3] ^ (x0 >>> 24);
+    c[cpos + 4] = m[mpos + 4] ^ (x1 & 0xff); c[cpos + 5] = m[mpos + 5] ^ ((x1 >>> 8) & 0xff); c[cpos + 6] = m[mpos + 6] ^ ((x1 >>> 16) & 0xff); c[cpos + 7] = m[mpos + 7] ^ (x1 >>> 24);
+    c[cpos + 8] = m[mpos + 8] ^ (x2 & 0xff); c[cpos + 9] = m[mpos + 9] ^ ((x2 >>> 8) & 0xff); c[cpos + 10] = m[mpos + 10] ^ ((x2 >>> 16) & 0xff); c[cpos + 11] = m[mpos + 11] ^ (x2 >>> 24);
+    c[cpos + 12] = m[mpos + 12] ^ (x3 & 0xff); c[cpos + 13] = m[mpos + 13] ^ ((x3 >>> 8) & 0xff); c[cpos + 14] = m[mpos + 14] ^ ((x3 >>> 16) & 0xff); c[cpos + 15] = m[mpos + 15] ^ (x3 >>> 24);
+    c[cpos + 16] = m[mpos + 16] ^ (x4 & 0xff); c[cpos + 17] = m[mpos + 17] ^ ((x4 >>> 8) & 0xff); c[cpos + 18] = m[mpos + 18] ^ ((x4 >>> 16) & 0xff); c[cpos + 19] = m[mpos + 19] ^ (x4 >>> 24);
+    c[cpos + 20] = m[mpos + 20] ^ (x5 & 0xff); c[cpos + 21] = m[mpos + 21] ^ ((x5 >>> 8) & 0xff); c[cpos + 22] = m[mpos + 22] ^ ((x5 >>> 16) & 0xff); c[cpos + 23] = m[mpos + 23] ^ (x5 >>> 24);
+    c[cpos + 24] = m[mpos + 24] ^ (x6 & 0xff); c[cpos + 25] = m[mpos + 25] ^ ((x6 >>> 8) & 0xff); c[cpos + 26] = m[mpos + 26] ^ ((x6 >>> 16) & 0xff); c[cpos + 27] = m[mpos + 27] ^ (x6 >>> 24);
+    c[cpos + 28] = m[mpos + 28] ^ (x7 & 0xff); c[cpos + 29] = m[mpos + 29] ^ ((x7 >>> 8) & 0xff); c[cpos + 30] = m[mpos + 30] ^ ((x7 >>> 16) & 0xff); c[cpos + 31] = m[mpos + 31] ^ (x7 >>> 24);
+    c[cpos + 32] = m[mpos + 32] ^ (x8 & 0xff); c[cpos + 33] = m[mpos + 33] ^ ((x8 >>> 8) & 0xff); c[cpos + 34] = m[mpos + 34] ^ ((x8 >>> 16) & 0xff); c[cpos + 35] = m[mpos + 35] ^ (x8 >>> 24);
+    c[cpos + 36] = m[mpos + 36] ^ (x9 & 0xff); c[cpos + 37] = m[mpos + 37] ^ ((x9 >>> 8) & 0xff); c[cpos + 38] = m[mpos + 38] ^ ((x9 >>> 16) & 0xff); c[cpos + 39] = m[mpos + 39] ^ (x9 >>> 24);
+    c[cpos + 40] = m[mpos + 40] ^ (x10 & 0xff); c[cpos + 41] = m[mpos + 41] ^ ((x10 >>> 8) & 0xff); c[cpos + 42] = m[mpos + 42] ^ ((x10 >>> 16) & 0xff); c[cpos + 43] = m[mpos + 43] ^ (x10 >>> 24);
+    c[cpos + 44] = m[mpos + 44] ^ (x11 & 0xff); c[cpos + 45] = m[mpos + 45] ^ ((x11 >>> 8) & 0xff); c[cpos + 46] = m[mpos + 46] ^ ((x11 >>> 16) & 0xff); c[cpos + 47] = m[mpos + 47] ^ (x11 >>> 24);
+    c[cpos + 48] = m[mpos + 48] ^ (x12 & 0xff); c[cpos + 49] = m[mpos + 49] ^ ((x12 >>> 8) & 0xff); c[cpos + 50] = m[mpos + 50] ^ ((x12 >>> 16) & 0xff); c[cpos + 51] = m[mpos + 51] ^ (x12 >>> 24);
+    c[cpos + 52] = m[mpos + 52] ^ (x13 & 0xff); c[cpos + 53] = m[mpos + 53] ^ ((x13 >>> 8) & 0xff); c[cpos + 54] = m[mpos + 54] ^ ((x13 >>> 16) & 0xff); c[cpos + 55] = m[mpos + 55] ^ (x13 >>> 24);
+    c[cpos + 56] = m[mpos + 56] ^ (x14 & 0xff); c[cpos + 57] = m[mpos + 57] ^ ((x14 >>> 8) & 0xff); c[cpos + 58] = m[mpos + 58] ^ ((x14 >>> 16) & 0xff); c[cpos + 59] = m[mpos + 59] ^ (x14 >>> 24);
+    c[cpos + 60] = m[mpos + 60] ^ (x15 & 0xff); c[cpos + 61] = m[mpos + 61] ^ ((x15 >>> 8) & 0xff); c[cpos + 62] = m[mpos + 62] ^ ((x15 >>> 16) & 0xff); c[cpos + 63] = m[mpos + 63] ^ (x15 >>> 24);
+    j8 = (j8 + 1) | 0;
+    if (j8 === 0) j9 = (j9 + 1) | 0;
     b -= 64;
     cpos += 64;
     mpos += 64;
   }
   if (b > 0) {
+    z = new Uint8Array(16);
+    x = new Uint8Array(64);
+    z[0] = j6 & 0xff; z[1] = (j6 >>> 8) & 0xff; z[2] = (j6 >>> 16) & 0xff; z[3] = (j6 >>> 24) & 0xff;
+    z[4] = j7 & 0xff; z[5] = (j7 >>> 8) & 0xff; z[6] = (j7 >>> 16) & 0xff; z[7] = (j7 >>> 24) & 0xff;
+    z[8] = j8 & 0xff; z[9] = (j8 >>> 8) & 0xff; z[10] = (j8 >>> 16) & 0xff; z[11] = (j8 >>> 24) & 0xff;
+    z[12] = j9 & 0xff; z[13] = (j9 >>> 8) & 0xff; z[14] = (j9 >>> 16) & 0xff; z[15] = (j9 >>> 24) & 0xff;
     crypto_core_salsa20(x,z,k,sigma);
     for (i = 0; i < b; i++) c[cpos+i] = m[mpos+i] ^ x[i];
   }
@@ -2181,7 +2252,7 @@ nacl.secretbox = function(msg, nonce, key) {
   checkLengths(key, nonce);
   var m = new Uint8Array(crypto_secretbox_ZEROBYTES + msg.length);
   var c = new Uint8Array(m.length);
-  for (var i = 0; i < msg.length; i++) m[i+crypto_secretbox_ZEROBYTES] = msg[i];
+  m.set(msg, crypto_secretbox_ZEROBYTES);
   crypto_secretbox(c, m, m.length, nonce, key);
   return c.subarray(crypto_secretbox_BOXZEROBYTES);
 };
@@ -2191,7 +2262,7 @@ nacl.secretbox.open = function(box, nonce, key) {
   checkLengths(key, nonce);
   var c = new Uint8Array(crypto_secretbox_BOXZEROBYTES + box.length);
   var m = new Uint8Array(c.length);
-  for (var i = 0; i < box.length; i++) c[i+crypto_secretbox_BOXZEROBYTES] = box[i];
+  c.set(box, crypto_secretbox_BOXZEROBYTES);
   if (c.length < 32) return null;
   if (crypto_secretbox_open(m, c, c.length, nonce, key) !== 0) return null;
   return m.subarray(crypto_secretbox_ZEROBYTES);
