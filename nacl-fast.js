@@ -2040,6 +2040,128 @@ function unpackneg(r, p) {
   return 0;
 }
 
+var _openBase = null;
+
+function openDbl(p, tmp) {
+  var a = tmp[0], b = tmp[1], c = tmp[2], e = tmp[3], f = tmp[4], g = tmp[5], h = tmp[6];
+  S(a, p[0]); S(b, p[1]); S(c, p[2]);
+  A(c, c, c); A(h, a, b); A(e, p[0], p[1]);
+  S(e, e); Z(e, h, e); Z(g, a, b); A(f, c, g);
+  M(p[0], e, f); M(p[1], g, h); M(p[2], f, g); M(p[3], e, h);
+}
+
+function openToCached(c, q) {
+  Z(c[0], q[1], q[0]);
+  A(c[1], q[0], q[1]);
+  M(c[2], q[3], D2);
+  A(c[3], q[2], q[2]);
+}
+
+function openAddCached(p, c, tmp) {
+  var a = tmp[0], b = tmp[1], tc = tmp[2], d = tmp[3], e = tmp[4], f = tmp[5], g = tmp[6], h = tmp[7];
+  Z(a, p[1], p[0]); M(a, a, c[0]);
+  A(b, p[0], p[1]); M(b, b, c[1]);
+  M(tc, p[3], c[2]); M(d, p[2], c[3]);
+  Z(e, b, a); Z(f, d, tc); A(g, d, tc); A(h, b, a);
+  M(p[0], e, f); M(p[1], h, g); M(p[2], g, f); M(p[3], e, h);
+}
+
+function openSubCached(p, c, tmp) {
+  var a = tmp[0], b = tmp[1], tc = tmp[2], d = tmp[3], e = tmp[4], f = tmp[5], g = tmp[6], h = tmp[7];
+  Z(a, p[1], p[0]); M(a, a, c[1]);
+  A(b, p[0], p[1]); M(b, b, c[0]);
+  M(tc, p[3], c[2]); M(d, p[2], c[3]);
+  Z(e, b, a); A(f, d, tc); Z(g, d, tc); A(h, b, a);
+  M(p[0], e, f); M(p[1], h, g); M(p[2], g, f); M(p[3], e, h);
+}
+
+function openAddNiels(p, niels, tmp) {
+  var a = tmp[0], b = tmp[1], tc = tmp[2], d = tmp[3], e = tmp[4], f = tmp[5], g = tmp[6], h = tmp[7];
+  Z(a, p[1], p[0]); M(a, a, niels[0]);
+  A(b, p[0], p[1]); M(b, b, niels[1]);
+  M(tc, p[3], niels[2]); A(d, p[2], p[2]);
+  Z(e, b, a); Z(f, d, tc); A(g, d, tc); A(h, b, a);
+  M(p[0], e, f); M(p[1], h, g); M(p[2], g, f); M(p[3], e, h);
+}
+
+function openSubNiels(p, niels, tmp) {
+  var a = tmp[0], b = tmp[1], tc = tmp[2], d = tmp[3], e = tmp[4], f = tmp[5], g = tmp[6], h = tmp[7];
+  Z(a, p[1], p[0]); M(a, a, niels[1]);
+  A(b, p[0], p[1]); M(b, b, niels[0]);
+  M(tc, p[3], niels[2]); A(d, p[2], p[2]);
+  Z(e, b, a); A(f, d, tc); Z(g, d, tc); A(h, b, a);
+  M(p[0], e, f); M(p[1], h, g); M(p[2], g, f); M(p[3], e, h);
+}
+
+function initOpenBase() {
+  if (_openBase) return;
+  var tmp = [gf(), gf(), gf(), gf(), gf(), gf(), gf(), gf()];
+  var cur = [gf(), gf(), gf(), gf()], b2 = [gf(), gf(), gf(), gf()], b2c = [gf(), gf(), gf(), gf()];
+  var zi = gf(), ax = gf(), ay = gf(), axy = gf(), i;
+  set25519(cur[0], X); set25519(cur[1], Y); set25519(cur[2], gf1); M(cur[3], X, Y);
+  set25519(b2[0], cur[0]); set25519(b2[1], cur[1]); set25519(b2[2], cur[2]); set25519(b2[3], cur[3]);
+  openDbl(b2, tmp); openToCached(b2c, b2);
+  _openBase = new Array(8);
+  for (i = 0; i < 8; i++) {
+    if (i > 0) openAddCached(cur, b2c, tmp);
+    inv25519(zi, cur[2]);
+    M(ax, cur[0], zi); M(ay, cur[1], zi); M(axy, ax, ay); M(axy, axy, D2);
+    _openBase[i] = [gf(), gf(), gf()];
+    Z(_openBase[i][0], ay, ax); A(_openBase[i][1], ax, ay); set25519(_openBase[i][2], axy);
+  }
+}
+
+function openSlide(r, a) {
+  var i, b, k;
+  for (i = 0; i < 256; ++i) r[i] = 1 & (a[i >> 3] >> (i & 7));
+  for (i = 0; i < 256; ++i) {
+    if (r[i]) {
+      for (b = 1; b <= 6 && i + b < 256; ++b) {
+        if (r[i + b]) {
+          if (r[i] + (r[i + b] << b) <= 15) {
+            r[i] += r[i + b] << b; r[i + b] = 0;
+          } else if (r[i] - (r[i + b] << b) >= -15) {
+            r[i] -= r[i + b] << b;
+            for (k = i + b; k < 256; ++k) {
+              if (!r[k]) { r[k] = 1; break; }
+              r[k] = 0;
+            }
+          } else break;
+        }
+      }
+    }
+  }
+}
+
+function doubleScalarmultVartime(p, aPoint, aScalar, bScalar) {
+  initOpenBase();
+  var aslide = new Int32Array(256), bslide = new Int32Array(256);
+  var tmp = [gf(), gf(), gf(), gf(), gf(), gf(), gf(), gf()];
+  var ai = new Array(8), cur = [gf(), gf(), gf(), gf()], a2 = [gf(), gf(), gf(), gf()], a2c = [gf(), gf(), gf(), gf()];
+  var i;
+  openSlide(aslide, aScalar);
+  openSlide(bslide, bScalar);
+  set25519(cur[0], aPoint[0]); set25519(cur[1], aPoint[1]); set25519(cur[2], aPoint[2]); set25519(cur[3], aPoint[3]);
+  set25519(a2[0], cur[0]); set25519(a2[1], cur[1]); set25519(a2[2], cur[2]); set25519(a2[3], cur[3]);
+  openDbl(a2, tmp); openToCached(a2c, a2);
+  for (i = 0; i < 8; i++) {
+    if (i > 0) openAddCached(cur, a2c, tmp);
+    ai[i] = [gf(), gf(), gf(), gf()];
+    openToCached(ai[i], cur);
+  }
+  set25519(p[0], gf0); set25519(p[1], gf1); set25519(p[2], gf1); set25519(p[3], gf0);
+  for (i = 255; i >= 0; --i) {
+    if (aslide[i] || bslide[i]) break;
+  }
+  for (; i >= 0; --i) {
+    openDbl(p, tmp);
+    if (aslide[i] > 0) openAddCached(p, ai[aslide[i] >> 1], tmp);
+    else if (aslide[i] < 0) openSubCached(p, ai[(-aslide[i]) >> 1], tmp);
+    if (bslide[i] > 0) openAddNiels(p, _openBase[bslide[i] >> 1], tmp);
+    else if (bslide[i] < 0) openSubNiels(p, _openBase[(-bslide[i]) >> 1], tmp);
+  }
+}
+
 function crypto_sign_open(m, sm, n, pk) {
   var i;
   var t = new Uint8Array(32), h = new Uint8Array(64);
@@ -2050,14 +2172,11 @@ function crypto_sign_open(m, sm, n, pk) {
 
   if (unpackneg(q, pk)) return -1;
 
-  for (i = 0; i < n; i++) m[i] = sm[i];
-  for (i = 0; i < 32; i++) m[i+32] = pk[i];
+  m.set(sm.subarray(0, n), 0);
+  m.set(pk, 32);
   crypto_hash(h, m, n);
   reduce(h);
-  scalarmult(p, q, h);
-
-  scalarbase(q, sm.subarray(32));
-  add(p, q);
+  doubleScalarmultVartime(p, q, h, sm.subarray(32));
   pack(t, p);
 
   n -= 64;
@@ -2066,7 +2185,7 @@ function crypto_sign_open(m, sm, n, pk) {
     return -1;
   }
 
-  for (i = 0; i < n; i++) m[i] = sm[i + 64];
+  m.set(sm.subarray(64, 64 + n), 0);
   return n;
 }
 
